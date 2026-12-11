@@ -3,10 +3,6 @@ from lifelines.statistics import logrank_test
 from lifelines import CoxPHFitter, KaplanMeierFitter
 from statsmodels.stats.multitest import multipletests
 
-# =====================================================
-# IMPORTAÇÃO
-# =====================================================
-
 arquivo = "/home/sara/Documentos/latk318.xlsx"
 
 df = pd.read_excel(arquivo)
@@ -15,10 +11,6 @@ df["grupo"] = df["grupo"].str.strip()
 df["evento"] = (df["tempo"] != 600).astype(int)
 
 controle = "SAL"
-
-# =====================================================
-# COMPARAÇÕES
-# =====================================================
 
 resultados = []
 
@@ -53,9 +45,6 @@ for grupo in grupos:
     med_sal = km_sal.median_survival_time_
     med_trat = km_trat.median_survival_time_
 
-    # -----------------------------
-    # Log-rank
-    # -----------------------------
 
     lr = logrank_test(
         sal["tempo"],
@@ -63,10 +52,6 @@ for grupo in grupos:
         event_observed_A=sal["evento"],
         event_observed_B=trat["evento"]
     )
-
-    # -----------------------------
-    # Cox
-    # -----------------------------
 
     dados = pd.concat([sal, trat]).copy()
 
@@ -110,9 +95,6 @@ for grupo in grupos:
 
     })
 
-# =====================================================
-# TABELA
-# =====================================================
 
 resultado = pd.DataFrame(resultados)
 
@@ -129,9 +111,6 @@ reject, p_holm, _, _ = multipletests(
 resultado["p ajustado (Holm)"] = p_holm
 resultado["Significativo"] = reject
 
-# -----------------------------
-# Formatação
-# -----------------------------
 
 resultado["χ²"] = resultado["χ²"].round(2)
 
@@ -159,9 +138,6 @@ resultado = resultado.sort_values(
 
 print(resultado)
 
-# =====================================================
-# EXPORTAÇÃO
-# =====================================================
 
 resultado.to_excel(
     "/home/sara/Documentos/LogRank_Holm.xlsx",
